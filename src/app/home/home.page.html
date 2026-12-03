@@ -5,7 +5,6 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-
   <!-- Welcome section -->
   <div class="welcome-section">
     <h1>Hello, there!</h1>
@@ -18,49 +17,45 @@
       <h2>How was your day?</h2>
       <p>Take a moment to capture your thoughts.</p>
 
-      <ion-button expand="block" routerLink="/journal-entry">
-        Write Today's Entry
-      </ion-button>
+      <ion-button expand="block" routerLink="/journal-entry"> Write Today's Entry </ion-button>
     </ion-card-content>
   </ion-card>
 
   <!-- Recent entries -->
   <div class="section">
-    <h2>Recent entries</h2>
-
-    <div *ngIf="entries.length === 0">
-      <p class="empty-message">
-        Your journal is waiting for its first story.
-      </p>
+    <div class="section-header">
+      <h2>Recent entries</h2>
+      @if (entries().length > maxRecentEntries) {
+      <span class="entry-count"> Showing {{ recentEntries().length }} of {{ entries().length }} </span>
+      }
     </div>
 
-    <ion-card
-  *ngFor="let entry of entries"
-  [routerLink]="['/journal-detail', entry.id]"
-  button="true">
+    @if (entries().length === 0) {
+    <div>
+      <p class="empty-message">Your journal is waiting for its first story.</p>
+    </div>
+    } @for (entry of recentEntries(); track entry.id) {
+    <ion-card [routerLink]="['/journal-detail', entry.id]" button="true">
+      <ion-card-content>
+        <div class="entry-header">
+          <h2>{{ entry.title }}</h2>
+          @if (entry.isFavorite) {
+          <span class="favorite-star" aria-label="Favourite entry"> ★ </span>
+          }
+        </div>
+        <p class="entry-preview">{{ entry.content }}</p>
 
-  <ion-card-content>
-    <h2>{{ entry.title }}</h2>
-    <p>{{ entry.content }}</p>
-
-    <p>
-      {{ entry.mood }} ·
-      {{ entry.createdAt | date:'mediumDate' }}
-    </p>
-  </ion-card-content>
-
-</ion-card>
+        <p class="entry-meta">
+          {{ getMoodDisplay(entry.mood).emoji }} {{ getMoodDisplay(entry.mood).label }} · {{ entry.createdAt | date:
+          'mediumDate' }}
+        </p>
+      </ion-card-content>
+    </ion-card>
+    }
   </div>
-<ion-button
-  expand="block"
-  fill="outline"
-  routerLink="/journal-history">
-  View Journal History
-</ion-button>
-<ion-button
-  expand="block"
-  fill="outline"
-  routerLink="/journal-stats">
-  📊 Journal Statistics
-</ion-button>
+
+  <div class="nav-actions">
+    <ion-button expand="block" fill="outline" routerLink="/journal-history"> View Journal History </ion-button>
+    <ion-button expand="block" fill="outline" routerLink="/journal-stats"> 📊 Journal Statistics </ion-button>
+  </div>
 </ion-content>

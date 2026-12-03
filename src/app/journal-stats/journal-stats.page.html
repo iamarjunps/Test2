@@ -9,19 +9,17 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-
   <div class="welcome-section">
     <h1>Your Journey</h1>
     <p>Take a look at your journaling progress.</p>
   </div>
 
   <div class="stats-container">
-
     <!-- Total Entries -->
     <ion-card class="stat-card">
       <ion-card-content>
         <div class="stat-icon">📝</div>
-        <h2>{{ totalEntries }}</h2>
+        <h2>{{ totalEntries() }}</h2>
         <p>Total Entries</p>
       </ion-card-content>
     </ion-card>
@@ -29,8 +27,8 @@
     <!-- Most Common Mood -->
     <ion-card class="stat-card">
       <ion-card-content>
-        <div class="stat-icon">😊</div>
-        <h2>{{ mostCommonMood | titlecase }}</h2>
+        <div class="stat-icon">{{ mostCommonMoodEmoji() }}</div>
+        <h2>{{ mostCommonMood() }}</h2>
         <p>Most Common Mood</p>
       </ion-card-content>
     </ion-card>
@@ -39,20 +37,59 @@
     <ion-card class="stat-card">
       <ion-card-content>
         <div class="stat-icon">📅</div>
-        <h2>{{ entriesThisWeek }}</h2>
+        <h2>{{ entriesThisWeek() }}</h2>
         <p>Entries This Week</p>
       </ion-card-content>
     </ion-card>
 
+    <!-- Current Streak -->
+    <ion-card class="stat-card">
+      <ion-card-content>
+        <div class="stat-icon">🔥</div>
+        <h2>{{ currentStreak() }}d</h2>
+        <p>Current Streak (Best: {{ longestStreak() }}d)</p>
+      </ion-card-content>
+    </ion-card>
   </div>
-<ion-card class="chart-card">
-  <ion-card-content>
-    <h2>Mood Distribution</h2>
-    <p>See how your moods are distributed across your journal entries.</p>
 
-    <div class="chart-container">
-      <canvas #moodChart></canvas>
-    </div>
-  </ion-card-content>
-</ion-card>
+  <ion-card class="chart-card">
+    <ion-card-content>
+      <h2>Mood Distribution</h2>
+      <p>See how your moods are distributed across your journal entries.</p>
+
+      @if (totalEntries() === 0) {
+      <div class="empty-chart">
+        <p>Write your first journal entry to see your mood distribution.</p>
+      </div>
+      } @else {
+      <div class="chart-container">
+        <canvas #moodChart></canvas>
+      </div>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  @if (totalEntries() > 0) {
+  <ion-card class="chart-card">
+    <ion-card-content>
+      <h2>Last 7 Days</h2>
+      <p>Your daily writing consistency over the past week.</p>
+
+      <div class="chart-container">
+        <canvas #weeklyChart></canvas>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  } @if (totalEntries() > 0) {
+  <ion-card class="chart-card">
+    <ion-card-content>
+      <h2>Last 7 Days</h2>
+      <p>Your daily writing consistency over the past week.</p>
+
+      <div class="chart-container">
+        <canvas #weeklyChart></canvas>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  }
 </ion-content>

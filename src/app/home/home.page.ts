@@ -1,46 +1,26 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Journal, JournalEntry } from '../services/journal';
-import { CommonModule } from '@angular/common';
-import {
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonContent,
-  IonCard,
-  IonCardContent,
-  IonButton
-} from '@ionic/angular';
+import { IonButton, IonCard, IonCardContent, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+
+import type { MoodOption } from '../models/mood';
+import { getMoodOption } from '../models/mood';
+import { Journal } from '../services/journal';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
-    IonCard,
-    IonCardContent,
-    IonButton,
-    RouterLink,
-    CommonModule
-  ],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonButton, RouterLink, DatePipe],
 })
 export class HomePage {
+  private readonly journalService = inject(Journal);
 
-  entries: JournalEntry[] = [];
+  readonly maxRecentEntries = 5;
+  readonly entries = this.journalService.entries;
+  readonly recentEntries = computed(() => this.entries().slice(0, this.maxRecentEntries));
 
-  constructor(private journalService: Journal,private cdr: ChangeDetectorRef) {}
-
- ionViewWillEnter() {
-  console.log('Home page entered');
-
-  this.entries = this.journalService.getEntries();
-
-  console.log('Retrieved entries:', this.entries);
-
-  this.cdr.detectChanges();
-}
+  getMoodDisplay(mood: string): MoodOption {
+    return getMoodOption(mood);
+  }
 }

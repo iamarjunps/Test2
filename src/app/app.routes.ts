@@ -30,5 +30,8 @@ export const routes: Routes = [
     path: 'journal-stats',
     loadComponent: () => import('./journal-stats/journal-stats.page').then((m) => m.JournalStatsPage),
   },
-  
+  {
+    path: '**',
+    redirectTo: 'home',
+  },
 ];

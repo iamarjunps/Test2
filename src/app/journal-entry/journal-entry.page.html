@@ -4,23 +4,56 @@
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
 
-    <ion-title>
-      {{ isEditing ? 'Edit Entry' : 'New Journal Entry' }}
-    </ion-title>
+    <ion-title> {{ isEditing ? 'Edit Entry' : 'New Journal Entry' }} </ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
+  @if (!isEditing && hasRestoredDraft) {
+  <div class="draft-banner">
+    <span>Unsaved draft restored.</span>
+    <ion-button fill="clear" size="small" (click)="discardDraft()"> Discard </ion-button>
+  </div>
+  } @if (!isEditing) {
+  <ion-card class="prompt-card">
+    <ion-card-content>
+      <p class="prompt-label">Writing prompt</p>
+      <p class="prompt-text">{{ currentPrompt }}</p>
+      <div class="prompt-actions">
+        <ion-button fill="clear" size="small" type="button" (click)="usePrompt()"> Use prompt </ion-button>
+        <ion-button fill="clear" size="small" type="button" (click)="nextPrompt()"> Next </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  } @if (!isEditing && hasRestoredDraft) {
+  <div class="draft-banner">
+    <span>Unsaved draft restored.</span>
+    <ion-button fill="clear" size="small" (click)="discardDraft()"> Discard </ion-button>
+  </div>
+  } @if (!isEditing) {
+  <ion-card class="prompt-card">
+    <ion-card-content>
+      <p class="prompt-label">Writing prompt</p>
+      <p class="prompt-text">{{ currentPrompt }}</p>
+      <div class="prompt-actions">
+        <ion-button fill="clear" size="small" type="button" (click)="usePrompt()"> Use prompt </ion-button>
+        <ion-button fill="clear" size="small" type="button" (click)="nextPrompt()"> Next </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+  }
 
   <form [formGroup]="journalForm" (ngSubmit)="saveEntry()">
+    <ion-item>
+      <ion-input label="Title" labelPlacement="stacked" placeholder="Give your day a title" formControlName="title">
+      </ion-input>
+    </ion-item>
+    @if (journalForm.controls.title.touched && journalForm.controls.title.invalid) {
+    <ion-note class="validation-note" color="danger"> Please enter a title for your entry. </ion-note>
+    }
 
     <ion-item>
-      <ion-input
-        label="Title"
-        labelPlacement="stacked"
-        placeholder="Give your day a title"
-        formControlName="title">
-      </ion-input>
+      <ion-input label="Date" labelPlacement="stacked" type="date" formControlName="entryDate"> </ion-input>
     </ion-item>
 
     <ion-item>
@@ -30,55 +63,56 @@
         placeholder="Start writing what's on your mind..."
         formControlName="content"
         [autoGrow]="true"
-        rows="12">
+        rows="12"
+      >
       </ion-textarea>
     </ion-item>
-<div class="mood-section">
-  <h2>How are you feeling?</h2>
+    <div class="word-count">{{ wordCount }} words · {{ charCount }} characters</div>
+    <div class="word-count">{{ wordCount }} words · {{ charCount }} characters</div>
+    @if (journalForm.controls.content.touched && journalForm.controls.content.invalid) {
+    <ion-note class="validation-note" color="danger"> Please write some thoughts before saving. </ion-note>
+    }
 
-  <div class="mood-options">
-    <ion-button
-      fill="clear"
-      type="button"
-      (click)="journalForm.patchValue({ mood: 'happy' })">
-      😊
-    </ion-button>
+    <ion-item>
+      <ion-input
+        label="Tags (optional)"
+        labelPlacement="stacked"
+        placeholder="e.g. gratitude, work, travel"
+        formControlName="tagsInput"
+      >
+      </ion-input>
+    </ion-item>
+    @if (parsedTags.length > 0) {
+    <div class="tag-preview">
+      @for (tag of parsedTags; track tag) {
+      <ion-chip>
+        <ion-label>#{{ tag }}</ion-label>
+      </ion-chip>
+      }
+    </div>
+    }
 
-    <ion-button
-      fill="clear"
-      type="button"
-      (click)="journalForm.patchValue({ mood: 'calm' })">
-      😌
-    </ion-button>
+    <div class="mood-section">
+      <h2>How are you feeling?</h2>
 
-    <ion-button
-      fill="clear"
-      type="button"
-      (click)="journalForm.patchValue({ mood: 'neutral' })">
-      😐
-    </ion-button>
+      <div class="mood-options">
+        @for (mood of moodOptions; track mood.value) {
+        <ion-button
+          [fill]="journalForm.value.mood === mood.value ? 'solid' : 'clear'"
+          [class.selected]="journalForm.value.mood === mood.value"
+          type="button"
+          [attr.aria-label]="mood.label"
+          [attr.aria-pressed]="journalForm.value.mood === mood.value"
+          (click)="selectMood(mood.value)"
+        >
+          {{ mood.emoji }}
+        </ion-button>
+        }
+      </div>
 
-    <ion-button
-      fill="clear"
-      type="button"
-      (click)="journalForm.patchValue({ mood: 'sad' })">
-      😔
-    </ion-button>
+      <p class="selected-mood-label">Selected mood: {{ selectedMoodLabel }}</p>
+    </div>
 
-    <ion-button
-      fill="clear"
-      type="button"
-      (click)="journalForm.patchValue({ mood: 'angry' })">
-      😡
-    </ion-button>
-  </div>
-
-  <p>Selected mood: {{ journalForm.value.mood }}</p>
-</div>
-    <ion-button expand="block" type="submit">
-      Save Entry
-    </ion-button>
-
+    <ion-button expand="block" type="submit"> {{ isEditing ? 'Update Entry' : 'Save Entry' }} </ion-button>
   </form>
-
 </ion-content>

@@ -1,95 +1,144 @@
 <ion-header>
   <ion-toolbar>
-
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/home"></ion-back-button>
     </ion-buttons>
 
     <ion-title>Journal History</ion-title>
-
   </ion-toolbar>
 </ion-header>
 
 <ion-content class="ion-padding">
-
   <div class="welcome-section">
     <h1>Your Memories</h1>
     <p>Every entry tells a part of your story.</p>
   </div>
+
   <ion-card class="calendar-card">
-  <ion-card-content>
-    <h2>Journal Calendar</h2>
-
-   <ion-datetime
-  presentation="date"
-  [highlightedDates]="highlightedDates"
-  (ionChange)="onCalendarDateChange($event)">
-</ion-datetime>
-  </ion-card-content>
-</ion-card>
-<ion-searchbar
-  placeholder="Search your journal..."
-  (ionInput)="searchEntries($event)">
-</ion-searchbar>
-<ion-select
-  placeholder="Filter by mood"
-  (ionChange)="filterByMood($event)">
-
-  <ion-select-option value="all">All moods</ion-select-option>
-  <ion-select-option value="happy">Happy</ion-select-option>
-  <ion-select-option value="sad">Sad</ion-select-option>
-  <ion-select-option value="calm">Calm</ion-select-option>
-  <ion-select-option value="angry">Angry</ion-select-option>
-  <ion-select-option value="neutral">Neutral</ion-select-option>
-
-</ion-select>
-<ion-button
-  expand="block"
-  fill="outline"
-  (click)="showFavoritesOnly = !showFavoritesOnly; applyFilters()">
-
-  {{ showFavoritesOnly ? '★ Show All Entries' : '☆ Show Favourites Only' }}
-
-</ion-button>
-  <div *ngIf="entries.length === 0">
-    <p class="empty-message">
-      No journal entries yet. Start writing your story!
-    </p>
-  </div>
-<div *ngFor="let group of groupedEntries">
-
-  <h2 class="date-heading">
-    {{ group.date | date:'fullDate' }}
-  </h2>
-
-  <ion-card
-    *ngFor="let entry of group.entries"
-    [routerLink]="['/journal-detail', entry.id]"
-    button="true">
-
     <ion-card-content>
-
-      <h2>{{ entry.title }}</h2>
-
-      <p>{{ entry.content }}</p>
-
-      <div class="entry-meta">
-        <span class="mood-indicator">
-  <span *ngIf="entry.mood === 'happy'">😊</span>
-  <span *ngIf="entry.mood === 'sad'">😢</span>
-  <span *ngIf="entry.mood === 'calm'">😌</span>
-  <span *ngIf="entry.mood === 'angry'">😡</span>
-  <span *ngIf="entry.mood === 'neutral'">😐</span>
-
-  {{ entry.mood | titlecase }}
-</span>
-        <span>{{ entry.createdAt | date:'shortTime' }}</span>
+      <div class="calendar-header">
+        <h2>Journal Calendar</h2>
+        @if (selectedDate()) {
+        <ion-button fill="clear" size="small" (click)="clearDateFilter()"> Clear date </ion-button>
+        }
       </div>
 
+      <ion-datetime
+        presentation="date"
+        [value]="selectedDate() || undefined"
+        [highlightedDates]="highlightedDates()"
+        (ionChange)="onCalendarDateChange($event)"
+      >
+      </ion-datetime>
     </ion-card-content>
-
   </ion-card>
 
-</div>
+  <ion-searchbar placeholder="Search entries or tags..." [value]="searchText()" (ionInput)="searchEntries($event)">
+  </ion-searchbar>
 
+  <ion-select
+    label="Mood"
+    labelPlacement="stacked"
+    placeholder="Filter by mood"
+    [value]="selectedMood()"
+    (ionChange)="filterByMood($event)"
+  >
+    <ion-select-option value="all">All moods</ion-select-option>
+    @for (mood of moodOptions; track mood.value) {
+    <ion-select-option [value]="mood.value"> {{ mood.emoji }} {{ mood.label }} </ion-select-option>
+    }
+  </ion-select>
+
+  <ion-button expand="block" fill="outline" (click)="toggleFavoritesFilter()">
+    {{ showFavoritesOnly() ? '★ Show All Entries' : '☆ Show Favourites Only' }}
+  </ion-button>
+
+  @if (entries().length === 0) {
+  <div>
+    <p class="empty-message">No journal entries yet. Start writing your story!</p>
+  </div>
+  } @if (entries().length > 0 && filteredEntries().length === 0) {
+  <div class="no-results">
+    <p class="empty-message">No entries match your current filters.</p>
+    @if (hasActiveFilters()) {
+    <ion-button fill="clear" size="small" (click)="resetFilters()"> Reset filters </ion-button>
+    }
+  </div>
+  } @for (group of groupedEntries(); track group.date) {
+  <div>
+    <h2 class="date-heading">{{ group.date | date: 'fullDate' }}</h2>
+
+    @for (entry of group.entries; track entry.id) {
+    <ion-card [routerLink]="['/journal-detail', entry.id]" button="true">
+      <ion-card-content>
+        <div class="entry-header">
+          <h2>{{ entry.title }}</h2>
+          @if (entry.isFavorite) {
+          <span class="favorite-star" aria-label="Favourite entry"> ★ </span>
+          }
+        </div>
+
+        <p class="entry-preview">{{ entry.content }}</p>
+
+        @if (entry.tags?.length) {
+        <div class="entry-tags">
+          @for (tag of entry.tags; track tag) {
+          <ion-chip>
+            <ion-label>#{{ tag }}</ion-label>
+          </ion-chip>
+          }
+        </div>
+        }
+
+        <div class="entry-meta">
+          <span class="mood-indicator">
+            {{ getMoodDisplay(entry.mood).emoji }} {{ getMoodDisplay(entry.mood).label }}
+          </span>
+          <span>{{ entry.createdAt | date: 'shortTime' }}</span>
+        </div>
+      </ion-card-content>
+    </ion-card>
+    }
+  </div>
+  }
+
+  <ion-card class="backup-card">
+    <ion-card-content>
+      <h2>Backup & Export</h2>
+      <p class="backup-subtitle">Keep an offline copy of your journal or restore from a JSON backup.</p>
+
+      <div class="backup-actions">
+        <ion-button expand="block" fill="outline" (click)="exportJson()"> Export JSON Backup </ion-button>
+        <ion-button expand="block" fill="outline" (click)="exportMarkdown()"> Export Markdown </ion-button>
+        <ion-button expand="block" fill="clear" (click)="importInput.click()"> Import JSON Backup </ion-button>
+        <input
+          #importInput
+          type="file"
+          accept=".json,application/json"
+          hidden
+          (change)="onImportFileSelected($event)"
+        />
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="backup-card">
+    <ion-card-content>
+      <h2>Backup & Export</h2>
+      <p class="backup-subtitle">Keep an offline copy of your journal or restore from a JSON backup.</p>
+
+      <div class="backup-actions">
+        <ion-button expand="block" fill="outline" (click)="exportJson()"> Export JSON Backup </ion-button>
+        <ion-button expand="block" fill="outline" (click)="exportMarkdown()"> Export Markdown </ion-button>
+        <ion-button expand="block" fill="clear" (click)="importInput.click()"> Import JSON Backup </ion-button>
+        <input
+          #importInput
+          type="file"
+          accept=".json,application/json"
+          hidden
+          (change)="onImportFileSelected($event)"
+        />
+      </div>
+    </ion-card-content>
+  </ion-card>
 </ion-content>

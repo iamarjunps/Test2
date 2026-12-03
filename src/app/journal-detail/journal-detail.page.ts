@@ -1,22 +1,24 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { RouterLink } from '@angular/router';
-
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
+  AlertController,
   IonBackButton,
+  IonButton,
   IonButtons,
   IonCard,
   IonCardContent,
-  IonButton,
-  AlertController
+  IonChip,
+  IonContent,
+  IonHeader,
+  IonLabel,
+  IonTitle,
+  IonToolbar,
 } from '@ionic/angular';
 
-import { Journal, JournalEntry } from '../services/journal';
+import type { MoodOption } from '../models/mood';
+import { getMoodOption } from '../models/mood';
+import { Journal } from '../services/journal';
 
 @Component({
   selector: 'app-journal-detail',
@@ -31,82 +33,67 @@ import { Journal, JournalEntry } from '../services/journal';
     IonButtons,
     IonCard,
     IonCardContent,
-    CommonModule,
-    RouterLink, IonButton
+    IonChip,
+    IonLabel,
+    DatePipe,
+    RouterLink,
+    IonButton,
   ],
 })
-export class JournalDetailPage  {
+export class JournalDetailPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly journalService = inject(Journal);
+  private readonly alertController = inject(AlertController);
+  private readonly router = inject(Router);
 
-  entry?: JournalEntry;
-
-  constructor(
-    private route: ActivatedRoute,
-    private journalService: Journal,
-    private alertController: AlertController,
-    private router: Router,
-    private cdr: ChangeDetectorRef
-  ) {}
-
-//   ionViewWillEnter() {
-
-//   const id = this.route.snapshot.paramMap.get('id');
-
-//   if (id) {
-//     this.entry = this.journalService.getEntryById(id);
-//   }
-
-//   console.log('Selected journal:', this.entry);
-// }
-ionViewWillEnter() {
-
-  const id = this.route.snapshot.paramMap.get('id');
-
-  console.log('Route ID:', id);
-
-  const entries = this.journalService.getEntries();
-
-  console.log('All stored entries:', entries);
-
-  this.entry = entries.find(entry => entry.id === id);
-
-  console.log('Selected journal:', this.entry);
-  this.cdr.detectChanges();
-}
-  async deleteEntry() {
-
-  const alert = await this.alertController.create({
-    header: 'Delete Journal?',
-    message: 'Are you sure you want to delete this entry? This action cannot be undone.',
-    buttons: [
-      {
-        text: 'Cancel',
-        role: 'cancel'
-      },
-      {
-        text: 'Delete',
-        role: 'destructive',
-        handler: () => {
-
-          if (this.entry) {
-            this.journalService.deleteEntry(this.entry.id);
-            console.log('Journal deleted successfully!');
-            this.router.navigate(['/home']);
-          }
-
-        }
-      }
-    ]
+  private readonly entryId = signal<string | null>(this.route.snapshot.paramMap.get('id'));
+  readonly entry = computed(() => {
+    const id = this.entryId();
+    return id ? this.journalService.entries().find((item) => item.id === id) : undefined;
   });
 
-  await alert.present();
-}
-toggleFavorite() {
-  if (!this.entry) return;
+  ionViewWillEnter(): void {
+    this.entryId.set(this.route.snapshot.paramMap.get('id'));
+  }
 
-  this.journalService.toggleFavorite(this.entry.id);
+  getMoodDisplay(mood: string): MoodOption {
+    return getMoodOption(mood);
+  }
 
-  this.entry = this.journalService.getEntryById(this.entry.id);
+  async deleteEntry(): Promise<void> {
+    const currentEntry = this.entry();
+    if (!currentEntry) {
+      return;
+    }
 
-  this.cdr.detectChanges();
-}
+    const alert = await this.alertController.create({
+      header: 'Delete Journal?',
+      message: 'Are you sure you want to delete this entry? This action cannot be undone.',
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+        },
+        {
+          text: 'Delete',
+          role: 'destructive',
+          handler: () => {
+            this.journalService.deleteEntry(currentEntry.id);
+            this.router.navigate(['/home'], { replaceUrl: true });
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+  }
+
+  toggleFavorite(): void {
+    const currentEntry = this.entry();
+    if (!currentEntry) {
+      return;
+    }
+
+    this.journalService.toggleFavorite(currentEntry.id);
+  }
 }

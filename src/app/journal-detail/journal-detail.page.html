@@ -9,44 +9,42 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  @if (entry(); as currentEntry) {
+  <div>
+    <h1>{{ currentEntry.title }}</h1>
 
-  <div *ngIf="entry; else notFound">
-
-    <h1>{{ entry.title }}</h1>
-    <ion-button
-  expand="block"
-  fill="outline"
-  (click)="toggleFavorite()">
-
-  {{ entry.isFavorite ? '★ Remove from Favourites' : '☆ Add to Favourites' }}
-
-</ion-button>
-<ion-button
-  expand="block"
-  [routerLink]="['/journal-entry', entry.id]">
-  Edit Entry
-</ion-button>
-<ion-button
-  expand="block"
-  color="danger"
-  (click)="deleteEntry()">
-  Delete Entry
-</ion-button>
     <p class="entry-meta">
-      {{ entry.mood }} ·
-      {{ entry.createdAt | date:'fullDate' }}
+      {{ getMoodDisplay(currentEntry.mood).emoji }} {{ getMoodDisplay(currentEntry.mood).label }} · {{
+      currentEntry.createdAt | date: 'fullDate' }}
     </p>
+
+    @if (currentEntry.updatedAt) {
+    <p class="entry-updated">Edited {{ currentEntry.updatedAt | date: 'medium' }}</p>
+    } @if (currentEntry.tags?.length) {
+    <div class="entry-tags">
+      @for (tag of currentEntry.tags; track tag) {
+      <ion-chip>
+        <ion-label>#{{ tag }}</ion-label>
+      </ion-chip>
+      }
+    </div>
+    }
 
     <ion-card>
       <ion-card-content>
-        <p class="entry-content">{{ entry.content }}</p>
+        <p class="entry-content">{{ currentEntry.content }}</p>
       </ion-card-content>
     </ion-card>
 
+    <div class="detail-actions">
+      <ion-button expand="block" fill="outline" (click)="toggleFavorite()">
+        {{ currentEntry.isFavorite ? '★ Remove from Favourites' : '☆ Add to Favourites' }}
+      </ion-button>
+      <ion-button expand="block" [routerLink]="['/journal-entry', currentEntry.id]"> Edit Entry </ion-button>
+      <ion-button expand="block" color="danger" (click)="deleteEntry()"> Delete Entry </ion-button>
+    </div>
   </div>
-
-  <ng-template #notFound>
-    <p>Journal entry not found.</p>
-  </ng-template>
-
+  } @else {
+  <p>Journal entry not found.</p>
+  }
 </ion-content>
