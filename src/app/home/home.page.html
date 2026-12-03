@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Moments</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <!-- Welcome section -->
+  <div class="welcome-section">
+    <h1>Hello, there!</h1>
+    <p>A little space for your thoughts and memories.</p>
+  </div>
+
+  <!-- Create journal card -->
+  <ion-card class="write-card">
+    <ion-card-content>
+      <h2>How was your day?</h2>
+      <p>Take a moment to capture your thoughts.</p>
+
+      <ion-button expand="block" routerLink="/journal-entry">
+        Write Today's Entry
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Recent entries -->
+  <div class="section">
+    <h2>Recent entries</h2>
+
+    <div *ngIf="entries.length === 0">
+      <p class="empty-message">
+        Your journal is waiting for its first story.
+      </p>
+    </div>
+
+    <ion-card
+  *ngFor="let entry of entries"
+  [routerLink]="['/journal-detail', entry.id]"
+  button="true">
+
+  <ion-card-content>
+    <h2>{{ entry.title }}</h2>
+    <p>{{ entry.content }}</p>
+
+    <p>
+      {{ entry.mood }} ·
+      {{ entry.createdAt | date:'mediumDate' }}
+    </p>
+  </ion-card-content>
+
+</ion-card>
+  </div>
+<ion-button
+  expand="block"
+  fill="outline"
+  routerLink="/journal-history">
+  View Journal History
+</ion-button>
+<ion-button
+  expand="block"
+  fill="outline"
+  routerLink="/journal-stats">
+  📊 Journal Statistics
+</ion-button>
+</ion-content>

@@ -1,0 +1,95 @@
+<ion-header>
+  <ion-toolbar>
+
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Journal History</ion-title>
+
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="welcome-section">
+    <h1>Your Memories</h1>
+    <p>Every entry tells a part of your story.</p>
+  </div>
+  <ion-card class="calendar-card">
+  <ion-card-content>
+    <h2>Journal Calendar</h2>
+
+   <ion-datetime
+  presentation="date"
+  [highlightedDates]="highlightedDates"
+  (ionChange)="onCalendarDateChange($event)">
+</ion-datetime>
+  </ion-card-content>
+</ion-card>
+<ion-searchbar
+  placeholder="Search your journal..."
+  (ionInput)="searchEntries($event)">
+</ion-searchbar>
+<ion-select
+  placeholder="Filter by mood"
+  (ionChange)="filterByMood($event)">
+
+  <ion-select-option value="all">All moods</ion-select-option>
+  <ion-select-option value="happy">Happy</ion-select-option>
+  <ion-select-option value="sad">Sad</ion-select-option>
+  <ion-select-option value="calm">Calm</ion-select-option>
+  <ion-select-option value="angry">Angry</ion-select-option>
+  <ion-select-option value="neutral">Neutral</ion-select-option>
+
+</ion-select>
+<ion-button
+  expand="block"
+  fill="outline"
+  (click)="showFavoritesOnly = !showFavoritesOnly; applyFilters()">
+
+  {{ showFavoritesOnly ? '★ Show All Entries' : '☆ Show Favourites Only' }}
+
+</ion-button>
+  <div *ngIf="entries.length === 0">
+    <p class="empty-message">
+      No journal entries yet. Start writing your story!
+    </p>
+  </div>
+<div *ngFor="let group of groupedEntries">
+
+  <h2 class="date-heading">
+    {{ group.date | date:'fullDate' }}
+  </h2>
+
+  <ion-card
+    *ngFor="let entry of group.entries"
+    [routerLink]="['/journal-detail', entry.id]"
+    button="true">
+
+    <ion-card-content>
+
+      <h2>{{ entry.title }}</h2>
+
+      <p>{{ entry.content }}</p>
+
+      <div class="entry-meta">
+        <span class="mood-indicator">
+  <span *ngIf="entry.mood === 'happy'">😊</span>
+  <span *ngIf="entry.mood === 'sad'">😢</span>
+  <span *ngIf="entry.mood === 'calm'">😌</span>
+  <span *ngIf="entry.mood === 'angry'">😡</span>
+  <span *ngIf="entry.mood === 'neutral'">😐</span>
+
+  {{ entry.mood | titlecase }}
+</span>
+        <span>{{ entry.createdAt | date:'shortTime' }}</span>
+      </div>
+
+    </ion-card-content>
+
+  </ion-card>
+
+</div>
+
+</ion-content>

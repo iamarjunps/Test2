@@ -1,0 +1,52 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>My Journal</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div *ngIf="entry; else notFound">
+
+    <h1>{{ entry.title }}</h1>
+    <ion-button
+  expand="block"
+  fill="outline"
+  (click)="toggleFavorite()">
+
+  {{ entry.isFavorite ? '★ Remove from Favourites' : '☆ Add to Favourites' }}
+
+</ion-button>
+<ion-button
+  expand="block"
+  [routerLink]="['/journal-entry', entry.id]">
+  Edit Entry
+</ion-button>
+<ion-button
+  expand="block"
+  color="danger"
+  (click)="deleteEntry()">
+  Delete Entry
+</ion-button>
+    <p class="entry-meta">
+      {{ entry.mood }} ·
+      {{ entry.createdAt | date:'fullDate' }}
+    </p>
+
+    <ion-card>
+      <ion-card-content>
+        <p class="entry-content">{{ entry.content }}</p>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+
+  <ng-template #notFound>
+    <p>Journal entry not found.</p>
+  </ng-template>
+
+</ion-content>

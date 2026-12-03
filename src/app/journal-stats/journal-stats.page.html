@@ -1,0 +1,58 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>Journal Statistics</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="welcome-section">
+    <h1>Your Journey</h1>
+    <p>Take a look at your journaling progress.</p>
+  </div>
+
+  <div class="stats-container">
+
+    <!-- Total Entries -->
+    <ion-card class="stat-card">
+      <ion-card-content>
+        <div class="stat-icon">📝</div>
+        <h2>{{ totalEntries }}</h2>
+        <p>Total Entries</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Most Common Mood -->
+    <ion-card class="stat-card">
+      <ion-card-content>
+        <div class="stat-icon">😊</div>
+        <h2>{{ mostCommonMood | titlecase }}</h2>
+        <p>Most Common Mood</p>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Entries This Week -->
+    <ion-card class="stat-card">
+      <ion-card-content>
+        <div class="stat-icon">📅</div>
+        <h2>{{ entriesThisWeek }}</h2>
+        <p>Entries This Week</p>
+      </ion-card-content>
+    </ion-card>
+
+  </div>
+<ion-card class="chart-card">
+  <ion-card-content>
+    <h2>Mood Distribution</h2>
+    <p>See how your moods are distributed across your journal entries.</p>
+
+    <div class="chart-container">
+      <canvas #moodChart></canvas>
+    </div>
+  </ion-card-content>
+</ion-card>
+</ion-content>

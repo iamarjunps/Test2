@@ -1,0 +1,84 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title>
+      {{ isEditing ? 'Edit Entry' : 'New Journal Entry' }}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <form [formGroup]="journalForm" (ngSubmit)="saveEntry()">
+
+    <ion-item>
+      <ion-input
+        label="Title"
+        labelPlacement="stacked"
+        placeholder="Give your day a title"
+        formControlName="title">
+      </ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-textarea
+        label="Your thoughts"
+        labelPlacement="stacked"
+        placeholder="Start writing what's on your mind..."
+        formControlName="content"
+        [autoGrow]="true"
+        rows="12">
+      </ion-textarea>
+    </ion-item>
+<div class="mood-section">
+  <h2>How are you feeling?</h2>
+
+  <div class="mood-options">
+    <ion-button
+      fill="clear"
+      type="button"
+      (click)="journalForm.patchValue({ mood: 'happy' })">
+      😊
+    </ion-button>
+
+    <ion-button
+      fill="clear"
+      type="button"
+      (click)="journalForm.patchValue({ mood: 'calm' })">
+      😌
+    </ion-button>
+
+    <ion-button
+      fill="clear"
+      type="button"
+      (click)="journalForm.patchValue({ mood: 'neutral' })">
+      😐
+    </ion-button>
+
+    <ion-button
+      fill="clear"
+      type="button"
+      (click)="journalForm.patchValue({ mood: 'sad' })">
+      😔
+    </ion-button>
+
+    <ion-button
+      fill="clear"
+      type="button"
+      (click)="journalForm.patchValue({ mood: 'angry' })">
+      😡
+    </ion-button>
+  </div>
+
+  <p>Selected mood: {{ journalForm.value.mood }}</p>
+</div>
+    <ion-button expand="block" type="submit">
+      Save Entry
+    </ion-button>
+
+  </form>
+
+</ion-content>
